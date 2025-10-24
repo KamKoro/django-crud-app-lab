@@ -1,0 +1,60 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}{{ song.title }} - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>{{ song.title }}</h1>
+        {% if user.is_authenticated %}
+            <div>
+                <a href="{% url 'song_update' song.pk %}" class="btn btn-secondary">Edit</a>
+                <a href="{% url 'song_delete' song.pk %}" class="btn btn-danger">Delete</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3>Details</h3>
+            <p><strong>Artist:</strong> <a href="{% url 'artist_detail' song.artist.pk %}">{{ song.artist.name }}</a></p>
+            <p><strong>Album:</strong> {% if song.album %}<a href="{% url 'album_detail' song.album.pk %}">{{ song.album.title }}</a>{% else %}Not specified{% endif %}</p>
+            <p><strong>Duration:</strong> {{ song.duration|time:"H:i:s" }}</p>
+            <p><strong>Track Number:</strong> {{ song.track_number|default:"Not specified" }}</p>
+            <p><strong>Genre:</strong> {{ song.genre|default:"Not specified" }}</p>
+            {% if song.audio_file %}
+                <p><strong>Audio File:</strong> <a href="{{ song.audio_file }}" target="_blank">Listen</a></p>
+            {% endif %}
+        </div>
+        <div>
+            <h3>Lyrics</h3>
+            <div style="white-space: pre-line; max-height: 300px; overflow-y: auto; background-color: #f8f9fa; padding: 1rem; border-radius: 5px;">
+                {{ song.lyrics|default:"No lyrics available." }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Reviews</h2>
+    {% if reviews %}
+        {% for review in reviews %}
+            <div style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 5px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong>{{ review.reviewer_name }}</strong>
+                    <span>{{ review.get_rating_display }}</span>
+                </div>
+                {% if review.comment %}
+                    <p>{{ review.comment }}</p>
+                {% endif %}
+                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No reviews</h3>
+            <p>This song doesn't have any reviews yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

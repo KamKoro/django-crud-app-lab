@@ -1,0 +1,24 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}Delete Song - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Song</h1>
+    
+    <div class="alert alert-danger">
+        <h3>Are you sure you want to delete "{{ song.title }}"?</h3>
+        <p>This action cannot be undone. This will also delete:</p>
+        <ul>
+            <li>All reviews for this song</li>
+            <li>All playlist entries for this song</li>
+        </ul>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'song_detail' song.pk %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

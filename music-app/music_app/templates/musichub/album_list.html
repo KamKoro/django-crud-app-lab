@@ -1,0 +1,67 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}Albums - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Albums</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'album_create' %}" class="btn btn-success">Add Album</a>
+        {% endif %}
+    </div>
+    
+    <!-- Search Form -->
+    <form method="get" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search albums by title or artist...">
+        </div>
+    </form>
+    
+    {% if albums %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Release Date</th>
+                    <th>Genre</th>
+                    <th>Songs</th>
+                    {% if user.is_authenticated %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for album in albums %}
+                    <tr>
+                        <td><a href="{% url 'album_detail' album.pk %}">{{ album.title }}</a></td>
+                        <td><a href="{% url 'artist_detail' album.artist.pk %}">{{ album.artist.name }}</a></td>
+                        <td>{{ album.release_date }}</td>
+                        <td>{{ album.genre|default:"-" }}</td>
+                        <td>{{ album.songs.count }}</td>
+                        {% if user.is_authenticated %}
+                            <td class="actions">
+                                <a href="{% url 'album_update' album.pk %}" class="btn btn-secondary">Edit</a>
+                                <a href="{% url 'album_delete' album.pk %}" class="btn btn-danger">Delete</a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No albums found</h3>
+            {% if search_query %}
+                <p>No albums match your search criteria.</p>
+            {% else %}
+                <p>No albums in your collection yet.</p>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <a href="{% url 'album_create' %}" class="btn btn-success">Add First Album</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

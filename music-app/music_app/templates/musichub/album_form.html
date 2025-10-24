@@ -1,0 +1,58 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}{{ title }} - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ title }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="alert alert-danger">{{ form.title.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.artist.id_for_label }}">Artist *</label>
+            {{ form.artist }}
+            {% if form.artist.errors %}
+                <div class="alert alert-danger">{{ form.artist.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.release_date.id_for_label }}">Release Date *</label>
+            {{ form.release_date }}
+            {% if form.release_date.errors %}
+                <div class="alert alert-danger">{{ form.release_date.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.genre.id_for_label }}">Genre</label>
+            {{ form.genre }}
+            {% if form.genre.errors %}
+                <div class="alert alert-danger">{{ form.genre.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.cover_image.id_for_label }}">Cover Image URL</label>
+            {{ form.cover_image }}
+            {% if form.cover_image.errors %}
+                <div class="alert alert-danger">{{ form.cover_image.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Save</button>
+            <a href="{% if album %}{% url 'album_detail' album.pk %}{% else %}{% url 'album_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}{{ artist.name }} - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>{{ artist.name }}</h1>
+        {% if user.is_authenticated %}
+            <div>
+                <a href="{% url 'artist_update' artist.pk %}" class="btn btn-secondary">Edit</a>
+                <a href="{% url 'artist_delete' artist.pk %}" class="btn btn-danger">Delete</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3>Details</h3>
+            <p><strong>Country:</strong> {{ artist.country|default:"Not specified" }}</p>
+            <p><strong>Birth Date:</strong> {{ artist.birth_date|default:"Not specified" }}</p>
+            <p><strong>Albums:</strong> {{ artist.albums.count }}</p>
+            <p><strong>Songs:</strong> {{ artist.songs.count }}</p>
+        </div>
+        <div>
+            <h3>Biography</h3>
+            <p>{{ artist.bio|default:"No biography available." }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Albums</h2>
+    {% if albums %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Release Date</th>
+                    <th>Genre</th>
+                    <th>Songs</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for album in albums %}
+                    <tr>
+                        <td><a href="{% url 'album_detail' album.pk %}">{{ album.title }}</a></td>
+                        <td>{{ album.release_date }}</td>
+                        <td>{{ album.genre|default:"-" }}</td>
+                        <td>{{ album.songs.count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No albums</h3>
+            <p>This artist doesn't have any albums yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Songs</h2>
+    {% if songs %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Album</th>
+                    <th>Duration</th>
+                    <th>Genre</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for song in songs %}
+                    <tr>
+                        <td><a href="{% url 'song_detail' song.pk %}">{{ song.title }}</a></td>
+                        <td>{% if song.album %}<a href="{% url 'album_detail' song.album.pk %}">{{ song.album.title }}</a>{% else %}-{% endif %}</td>
+                        <td>{{ song.duration|time:"H:i:s" }}</td>
+                        <td>{{ song.genre|default:"-" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No songs</h3>
+            <p>This artist doesn't have any songs yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

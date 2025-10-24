@@ -1,0 +1,84 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}{{ title }} - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ title }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="alert alert-danger">{{ form.title.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.artist.id_for_label }}">Artist *</label>
+            {{ form.artist }}
+            {% if form.artist.errors %}
+                <div class="alert alert-danger">{{ form.artist.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.album.id_for_label }}">Album</label>
+            {{ form.album }}
+            {% if form.album.errors %}
+                <div class="alert alert-danger">{{ form.album.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="{{ form.duration.id_for_label }}">Duration</label>
+                {{ form.duration }}
+                {% if form.duration.errors %}
+                    <div class="alert alert-danger">{{ form.duration.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.track_number.id_for_label }}">Track Number</label>
+                {{ form.track_number }}
+                {% if form.track_number.errors %}
+                    <div class="alert alert-danger">{{ form.track_number.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.genre.id_for_label }}">Genre</label>
+            {{ form.genre }}
+            {% if form.genre.errors %}
+                <div class="alert alert-danger">{{ form.genre.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.audio_file.id_for_label }}">Audio File URL</label>
+            {{ form.audio_file }}
+            {% if form.audio_file.errors %}
+                <div class="alert alert-danger">{{ form.audio_file.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.lyrics.id_for_label }}">Lyrics</label>
+            {{ form.lyrics }}
+            {% if form.lyrics.errors %}
+                <div class="alert alert-danger">{{ form.lyrics.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Save</button>
+            <a href="{% if song %}{% url 'song_detail' song.pk %}{% else %}{% url 'song_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

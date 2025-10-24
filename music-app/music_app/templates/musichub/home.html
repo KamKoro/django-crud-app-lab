@@ -1,0 +1,90 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}music-app - Home{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🎵 Welcome to music-app</h1>
+    <p>Your comprehensive music database and management system.</p>
+    
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-number">{{ artist_count }}</div>
+            <div class="stat-label">Artists</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number">{{ album_count }}</div>
+            <div class="stat-label">Albums</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number">{{ song_count }}</div>
+            <div class="stat-label">Songs</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Artists</h2>
+    {% if recent_artists %}
+        <ul class="artist-list">
+            {% for artist in recent_artists %}
+                <li class="artist-item">
+                    <a href="{% url 'artist_detail' artist.pk %}">{{ artist.name }}</a>
+                    {% if artist.country %}<span class="text-muted">({{ artist.country }})</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty-state">
+            <h3>No artists yet</h3>
+            <p>Start by adding some artists to your collection!</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'artist_create' %}" class="btn btn-success">Add First Artist</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recent Songs</h2>
+    {% if recent_songs %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Album</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for song in recent_songs %}
+                    <tr>
+                        <td><a href="{% url 'song_detail' song.pk %}">{{ song.title }}</a></td>
+                        <td><a href="{% url 'artist_detail' song.artist.pk %}">{{ song.artist.name }}</a></td>
+                        <td>{% if song.album %}<a href="{% url 'album_detail' song.album.pk %}">{{ song.album.title }}</a>{% else %}-{% endif %}</td>
+                        <td>{{ song.duration|time:"H:i:s" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No songs yet</h3>
+            <p>Add some songs to your collection!</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'song_create' %}" class="btn btn-success">Add First Song</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% if not user.is_authenticated %}
+<div class="card">
+    <h2>Get Started</h2>
+    <p>To start managing your music collection, please log in or create an account.</p>
+    <a href="{% url 'login' %}" class="btn">Login</a>
+    <a href="{% url 'register' %}" class="btn btn-success">Register</a>
+</div>
+{% endif %}
+{% endblock %}

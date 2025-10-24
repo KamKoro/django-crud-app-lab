@@ -1,0 +1,67 @@
+{% extends 'musichub/base.html' %}
+
+{% block title %}Songs - MusicHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Songs</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'song_create' %}" class="btn btn-success">Add Song</a>
+        {% endif %}
+    </div>
+    
+    <!-- Search Form -->
+    <form method="get" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search songs by title, artist, or album...">
+        </div>
+    </form>
+    
+    {% if songs %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Album</th>
+                    <th>Duration</th>
+                    <th>Genre</th>
+                    {% if user.is_authenticated %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for song in songs %}
+                    <tr>
+                        <td><a href="{% url 'song_detail' song.pk %}">{{ song.title }}</a></td>
+                        <td><a href="{% url 'artist_detail' song.artist.pk %}">{{ song.artist.name }}</a></td>
+                        <td>{% if song.album %}<a href="{% url 'album_detail' song.album.pk %}">{{ song.album.title }}</a>{% else %}-{% endif %}</td>
+                        <td>{{ song.duration|time:"H:i:s" }}</td>
+                        <td>{{ song.genre|default:"-" }}</td>
+                        {% if user.is_authenticated %}
+                            <td class="actions">
+                                <a href="{% url 'song_update' song.pk %}" class="btn btn-secondary">Edit</a>
+                                <a href="{% url 'song_delete' song.pk %}" class="btn btn-danger">Delete</a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No songs found</h3>
+            {% if search_query %}
+                <p>No songs match your search criteria.</p>
+            {% else %}
+                <p>No songs in your collection yet.</p>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <a href="{% url 'song_create' %}" class="btn btn-success">Add First Song</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
